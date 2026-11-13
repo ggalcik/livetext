@@ -13,6 +13,18 @@
   100% { visibility: hidden; }
 }
 
+@keyframes angry-exit {
+  from { clip-path: inset(-48px 0 0); }
+  to { clip-path: inset(-48px 0 calc(100% + 48px)); }
+}
+
+@keyframes angry-exit-edge {
+  from { clip-path: polygon(0 calc(100% - 48px), 100% calc(100% - 48px), 100% 100%, 0 100%); }
+  to { clip-path: polygon(0 -96px, 100% -96px, 100% -48px, 0 -48px); }
+  0%, 99.99% { visibility: visible; }
+  100% { visibility: hidden; }
+}
+
 /* Eight held poses, one every 500ms. Keep the flame base planted.
    Both artwork copies use the same timeline so the orange edge stays aligned. */
 @keyframes angry-flame-front {

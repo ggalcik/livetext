@@ -6,6 +6,7 @@ import type { BlipProps } from "./types";
 import "./Angry.css";
 import { AudioController } from "../../components/AudioController";
 import angerFlameAudio from "./assets/angerflame.mp3";
+import angerFlameOutAudio from "./assets/angerflameout.mp3";
 
 // Include the value in the action because OBS can run in a separate browser
 // with its own local storage.
@@ -65,7 +66,7 @@ function AngryArtwork({ value }: { value: string }) {
         <AngryFlame color="#a80000" mirrored className="absolute inset-0 h-full w-full" />
       </div>
       <AngryFlame color="red" />
-      <div className="relative animate-[angry-text-jitter_4s_steps(1,end)_500ms_infinite] motion-reduce:animate-none">
+      <div className="relative animate-[angry-text-jitter_4s_steps(1,end)_500ms_infinite] motion-reduce:animate-none pt-10">
         <div className="leading-none">I am {value}% angy!!!@!</div>
         <div className="relative translate-x-[10%] text-[40%]">
           stats don't lie!
@@ -75,27 +76,40 @@ function AngryArtwork({ value }: { value: string }) {
   );
 }
 
-export default function Angry({ obsAction, obsActionRequestId }: BlipProps) {
+export default function Angry({ obsAction, obsActionRequestId, endBlip }: BlipProps) {
+  const [presentation, setPresentation] = useState<{ value: string; requestId?: number } | null>(null);
+  const isExiting = obsAction === "end";
+
   useEffect(() => {
-    if (!obsAction?.startsWith(SHOW_ACTION_PREFIX)) return;
+    if (!isExiting) return;
+    const timeout = window.setTimeout(endBlip, 500);
+    return () => window.clearTimeout(timeout);
+  }, [isExiting, endBlip]);
+
+  useEffect(() => {
+    const isShowing = obsAction?.startsWith(SHOW_ACTION_PREFIX);
+    if (!isShowing && obsAction !== "end") return;
+    if (isShowing) {
+      setPresentation({ value: obsAction!.slice(SHOW_ACTION_PREFIX.length), requestId: obsActionRequestId });
+    }
     const audio = new AudioController();
-    void audio.playUrl(angerFlameAudio);
+    void audio.playUrl(isShowing ? angerFlameAudio : angerFlameOutAudio);
     return () => audio.stop();
   }, [obsAction, obsActionRequestId]);
 
-  if (!obsAction?.startsWith(SHOW_ACTION_PREFIX)) return null;
-  const value = obsAction.slice(SHOW_ACTION_PREFIX.length);
+  if (!presentation) return null;
+  const { value } = presentation;
 
   return (
     <div className="relative h-full w-full">
       <div
         className="absolute top-1/4 left-1/2 box-border w-3/5 -translate-x-1/2 text-center font-['Agency_FB'] text-[60px] leading-[1.3] font-bold text-white [overflow-wrap:anywhere]"
       >
-        <div key={obsActionRequestId} className="relative -mx-3 -mt-[90px] -mb-[50px]">
-          <div className="px-3 pt-[90px] pb-[50px] animate-[angry-reveal_500ms_linear_both]">
+        <div key={presentation.requestId} className="relative -mx-3 -mt-[90px] -mb-[50px]">
+          <div className={`px-3 pt-[90px] pb-[50px] ${isExiting ? "animate-[angry-exit_500ms_linear_both]" : "animate-[angry-reveal_500ms_linear_both]"}`}>
             <AngryArtwork value={value} />
           </div>
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 px-3 pt-[90px] pb-[50px] [filter:brightness(0)_saturate(100%)_invert(65%)_sepia(90%)_saturate(2400%)_hue-rotate(355deg)] animate-[angry-reveal-edge_500ms_linear_both]">
+          <div aria-hidden="true" className={`pointer-events-none absolute inset-0 px-3 pt-[90px] pb-[50px] ${isExiting ? "[filter:brightness(0)_saturate(100%)_invert(10%)_sepia(100%)_saturate(5000%)] animate-[angry-exit-edge_500ms_linear_both]" : "[filter:brightness(0)_saturate(100%)_invert(65%)_sepia(90%)_saturate(2400%)_hue-rotate(355deg)] animate-[angry-reveal-edge_500ms_linear_both]"}`}>
             <AngryArtwork value={value} />
           </div>
         </div>

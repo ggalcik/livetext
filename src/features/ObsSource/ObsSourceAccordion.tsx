@@ -38,7 +38,7 @@ export default function ObsSourceAccordion() {
 
     if (blip === "Angry %") {
       if (activeBlip?.blip === blip) {
-        send({ type: "blip/stop", blip, eventId: activeBlip.eventId });
+        send({ type: "blip/action", blip, action: "end" });
         return;
       }
       if (angry.currentDate === format(new Date(), "yyyyMMdd")) {
