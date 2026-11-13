@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { format } from "date-fns";
+import { useAngryState } from "../Blip/angryState";
 import { Accordion } from "../Accordion/Accordion";
 import { Button } from "../../components/Button";
 import type { ObsMessage } from "../../components/Relay/messages";
@@ -7,6 +9,8 @@ import { OBS_BLIPS, type ObsBlipConfig, type ObsBlipName } from "./ObsBlipRegist
 import type { BlipVariant } from "../Blip/types";
 
 export default function ObsSourceAccordion() {
+  const [angry] = useAngryState();
+  const [showAngryAdmin, setShowAngryAdmin] = useState(false);
   const [activeBlip, setActiveBlip] = useState<{
     blip: ObsBlipName;
     eventId: string;
@@ -29,7 +33,20 @@ export default function ObsSourceAccordion() {
   });
 
   const toggleBlip = (blip: ObsBlipName, requestedVariant?: string) => {
+    setShowAngryAdmin(blip === "Angry %");
     if (status !== "connected") return;
+
+    if (blip === "Angry %") {
+      if (activeBlip?.blip === blip) {
+        send({ type: "blip/stop", blip, eventId: activeBlip.eventId });
+        return;
+      }
+      if (angry.currentDate === format(new Date(), "yyyyMMdd")) {
+        send({ type: "blip/play", blip, eventId: crypto.randomUUID() });
+        send({ type: "blip/action", blip, action: `show:${angry.value}` });
+      }
+      return;
+    }
 
     const config = OBS_BLIPS[blip] as ObsBlipConfig;
     const variant = requestedVariant ?? config.defaultVariant;
@@ -57,8 +74,9 @@ export default function ObsSourceAccordion() {
     send(message);
   };
 
-  const activeConfig = activeBlip
-    ? OBS_BLIPS[activeBlip.blip] as ObsBlipConfig
+  const adminBlip = showAngryAdmin ? "Angry %" : activeBlip?.blip;
+  const activeConfig = adminBlip
+    ? OBS_BLIPS[adminBlip] as ObsBlipConfig
     : null;
   const ExtendedComponent = activeConfig?.extendedComponent;
 
@@ -82,7 +100,7 @@ export default function ObsSourceAccordion() {
                     size="lg"
                     mode={isActive ? "activated" : undefined}
                     className="ring-black"
-                    disabled={status !== "connected"}
+                    disabled={status !== "connected" && blip !== "Angry %"}
                     onClick={() => toggleBlip(blip)}
                   >
                     {config.label ?? blip}
@@ -119,10 +137,10 @@ export default function ObsSourceAccordion() {
               );
             })}
         </div>
-        {activeBlip && ExtendedComponent && (
+        {adminBlip && ExtendedComponent && (
           <div className="border-t border-black/20 bg-green-50 p-2">
             <ExtendedComponent
-              sendAction={(action) => sendBlipAction(activeBlip.blip, action)}
+              sendAction={(action) => sendBlipAction(adminBlip, action)}
             />
           </div>
         )}

@@ -1,18 +1,11 @@
 import { format, parse } from "date-fns";
 import { useEffect, useState } from "react";
-import { z } from "zod";
 import { Button } from "../../components/Button";
-import { usePersistentState } from "../../hooks/usePersistentState";
+import { useAngryState } from "./angryState";
 import type { BlipProps } from "./types";
 import "./Angry.css";
 import { AudioController } from "../../components/AudioController";
 import angerFlameAudio from "./assets/angerflame.mp3";
-
-const AngryBlipSchema = z.object({
-  value: z.string(),
-  currentDate: z.string(),
-  history: z.record(z.string(), z.string()).optional(),
-});
 
 // Include the value in the action because OBS can run in a separate browser
 // with its own local storage.
@@ -72,9 +65,11 @@ function AngryArtwork({ value }: { value: string }) {
         <AngryFlame color="#a80000" mirrored className="absolute inset-0 h-full w-full" />
       </div>
       <AngryFlame color="red" />
-      <div className="relative leading-none">I am {value}% angy!!!@!</div>
-      <div className="relative translate-x-[10%] text-[40%]">
-        stats don't lie!
+      <div className="relative animate-[angry-text-jitter_4s_steps(1,end)_500ms_infinite] motion-reduce:animate-none">
+        <div className="leading-none">I am {value}% angy!!!@!</div>
+        <div className="relative translate-x-[10%] text-[40%]">
+          stats don't lie!
+        </div>
       </div>
     </div>
   );
@@ -109,37 +104,24 @@ export default function Angry({ obsAction, obsActionRequestId }: BlipProps) {
   );
 }
 
-export function AngryAdmin({ sendAction }: { sendAction: (action: string) => void }) {
-  const [angry, setAngry] = usePersistentState({
-    storageKey: "AngryBlip",
-    schema: AngryBlipSchema,
-    fallback: { value: "123", currentDate: format(new Date(), "yyyyMMdd") },
-  });
+export function AngryAdmin() {
+  const [angry, setAngry] = useAngryState();
   const [draftValue, setDraftValue] = useState(angry.value);
-  const [isShowing, setIsShowing] = useState(false);
   const today = format(new Date(), "yyyyMMdd");
   const lastUpdate = angry.currentDate === today
     ? "today"
-    : format(parse(angry.currentDate, "yyyyMMdd", new Date()), "d MMM yyyy");
+    : angry.currentDate ? format(parse(angry.currentDate, "yyyyMMdd", new Date()), "d MMM yyyy") : "never";
 
-  const toggleDisplay = () => {
-    if (isShowing) {
-      sendAction("hide");
-      setIsShowing(false);
-      return;
-    }
-
+  const updateToday = () => {
     const currentDate = format(new Date(), "yyyyMMdd");
     setAngry((previous) => ({
       value: draftValue,
       currentDate,
-      history: previous.currentDate === currentDate ? previous.history : {
+      history: !previous.currentDate || previous.currentDate === currentDate ? previous.history : {
         ...previous.history,
         [previous.currentDate]: previous.value,
       },
     }));
-    sendAction(`${SHOW_ACTION_PREFIX}${draftValue}`);
-    setIsShowing(true);
   };
 
   return (
@@ -147,12 +129,10 @@ export function AngryAdmin({ sendAction }: { sendAction: (action: string) => voi
       <Button
         size="lg"
         variant="b"
-        mode={isShowing ? "activated" : undefined}
         className="ring-black"
-        aria-pressed={isShowing}
-        onClick={toggleDisplay}
+        onClick={updateToday}
       >
-        Show it
+        Update
       </Button>
       <input
         type="text"

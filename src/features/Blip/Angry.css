@@ -13,7 +13,7 @@
   100% { visibility: hidden; }
 }
 
-/* Eight held poses, one every 500ms. Keep the base planted and text still.
+/* Eight held poses, one every 500ms. Keep the flame base planted.
    Both artwork copies use the same timeline so the orange edge stays aligned. */
 @keyframes angry-flame-front {
   0%, 100% { transform: scale(1, 1); }
@@ -35,4 +35,15 @@
   62.5% { transform: scale(-1.015, 1.035); }
   75% { transform: scale(1.005, 1.01); }
   87.5% { transform: scale(-1.02, 1.025); }
+}
+
+@keyframes angry-text-jitter {
+  0%, 100% { transform: translate(0, 0) skew(0deg, 0deg); }
+  12.5% { transform: translate(2px, -2px) skew(1.5deg, -0.5deg); }
+  25% { transform: translate(-3px, 1px) skew(-2deg, 0.5deg); }
+  37.5% { transform: translate(1px, 3px) skew(1deg, 0.75deg); }
+  50% { transform: translate(-2px, -1px) skew(-1.5deg, -0.5deg); }
+  62.5% { transform: translate(3px, 2px) skew(2deg, 0.5deg); }
+  75% { transform: translate(-1px, -3px) skew(-1deg, -0.75deg); }
+  87.5% { transform: translate(2px, 1px) skew(0.5deg, 0.25deg); }
 }
