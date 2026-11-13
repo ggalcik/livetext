@@ -28,6 +28,57 @@ async function getClient() {
 
 type SceneItem = { sourceName: string; sceneItemId: number; isGroup?: boolean };
 type LocatedItem = SceneItem & { parent: string };
+type VisibilitySnapshot = (LocatedItem & { originalVisible: boolean })[];
+
+/** Save both sources before changing either; retain exact scene item locations for restoration. */
+export function startAreaCapture(): Promise<{ restore: () => Promise<void>; error: unknown }> {
+    const operation = pending.then(async () => {
+        const obs = await getClient();
+        const { currentProgramSceneName } = await obs.call("GetCurrentProgramScene");
+        const names = new Set(["livetext capture", "livetext overlay"]);
+        const items = await findItems(obs, currentProgramSceneName, names);
+        for (const name of names) {
+            if (!items.some(item => item.sourceName === name)) throw new Error(`OBS source not found: ${name}`);
+        }
+        const snapshot: VisibilitySnapshot = await Promise.all(items.map(async item => ({
+            ...item,
+            originalVisible: (await obs.call("GetSceneItemEnabled", {
+                sceneName: item.parent,
+                sceneItemId: item.sceneItemId,
+            })).sceneItemEnabled,
+        })));
+        const restore = () => {
+            const restoration = pending.then(async () => {
+                const connection = await getClient();
+                for (const item of snapshot) {
+                    await connection.call("SetSceneItemEnabled", {
+                        sceneName: item.parent,
+                        sceneItemId: item.sceneItemId,
+                        sceneItemEnabled: item.originalVisible,
+                    });
+                }
+            });
+            pending = restoration.catch(() => undefined);
+            return restoration;
+        };
+        // Return the restoration handle even if a write fails, so the user can retry restoring.
+        let error: unknown;
+        try {
+            for (const item of [...snapshot].sort((a, b) => Number(a.sourceName === "livetext capture") - Number(b.sourceName === "livetext capture"))) {
+                await obs.call("SetSceneItemEnabled", {
+                    sceneName: item.parent,
+                    sceneItemId: item.sceneItemId,
+                    sceneItemEnabled: item.sourceName === "livetext capture",
+                });
+            }
+        } catch (cause) {
+            error = cause;
+        }
+        return { restore, error };
+    });
+    pending = operation.catch(() => undefined);
+    return operation;
+}
 
 async function findItems(
     obs: OBSWebSocket,

@@ -1,4 +1,5 @@
 import "./App.css";
+import AreaCapture from "./features/AreaCapture";
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { SingleWindow } from "./SingleWindow";
 import OverlaysAccordion from "./features/OverlaysAccordion";
@@ -151,6 +152,7 @@ function App() {
                 style={{ top: `${guideLineTop}%` }}
               />
               <SceneDisplay sceneName={sceneAccordionData.sceneSelected} embedded />
+              <AreaCapture />
             </div>
 
             <div className="relative h-full w-0 shrink-0">
