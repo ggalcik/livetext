@@ -138,11 +138,22 @@ export function setLivetextCaptureVisible(visible: boolean): Promise<void> {
  * Queue restoration immediately, even if cleanup happens before OBS responds.
  */
 export function temporarilyShowLivetextCapture(): () => void {
+    return temporarilySetLivetextVisibility(true, true);
+}
+
+/** Hide the Basic capture until cleanup, then restore its previous visibility. */
+export function temporarilyHideLivetextCapture(): () => void {
+    return temporarilySetLivetextVisibility(false, false);
+}
+
+function temporarilySetLivetextVisibility(captureVisible: boolean, hideOverlays: boolean): () => void {
     let changedItems: (LocatedItem & { originalVisible: boolean })[] = [];
     const operation = pending.then(async () => {
         const obs = await getClient();
         const { currentProgramSceneName } = await obs.call("GetCurrentProgramScene");
-        const matches = await findItems(obs, currentProgramSceneName, new Set(["livetext capture", "livetext overlay"]));
+        const matches = await findItems(obs, currentProgramSceneName, new Set(
+            hideOverlays ? ["livetext capture", "livetext overlay"] : ["livetext capture"],
+        ));
         const items = matches.filter(item => item.sourceName === "livetext overlay" || item.parent === "Basic");
         if (!items.some(item => item.sourceName === "livetext capture")) {
             throw new Error("OBS source not found: Basic / livetext capture");
@@ -152,7 +163,7 @@ export function temporarilyShowLivetextCapture(): () => void {
                 sceneName: item.parent,
                 sceneItemId: item.sceneItemId,
             });
-            const visible = item.sourceName === "livetext capture";
+            const visible = item.sourceName === "livetext capture" && captureVisible;
             if (sceneItemEnabled !== visible) {
                 changedItems.push({ ...item, originalVisible: sceneItemEnabled });
                 await obs.call("SetSceneItemEnabled", {
