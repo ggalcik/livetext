@@ -1,3 +1,4 @@
+import Hello, { HelloAdmin } from "../Blip/Hello";
 import Egregore from "../Blip/Egregore";
 import Angry, { AngryAdmin } from "../Blip/Angry";
 import ForeverAtheist from "../Blip/ForeverAtheist";
@@ -24,6 +25,21 @@ export type ObsBlipConfig = ObsLayerConfig & {
 };
 
 export const OBS_BLIPS = {
+  Hello: {
+    component: Hello,
+    extendedComponent: HelloAdmin,
+    deactivateAction: "end",
+  },
+  "Why Angry": {
+    component: WhySoAngry,
+    deactivateAction: "end",
+    variants: ["Pick"],
+    extendedComponent: WhySoAngryAdmin,
+  },
+  Egregore: {
+    component: Egregore,
+    variants: ["Rhizigore"],
+  },
   "Angry %": {
     component: Angry,
     extendedComponent: AngryAdmin,
@@ -31,23 +47,22 @@ export const OBS_BLIPS = {
   Analogy: {
     component: OverAnalogy,
   },
-  Egregore: {
-    component: Egregore,
-    variants: ["Rhizigore"],
+
+  "Holy Honkers": {
+    component: HolyHonkers,
+    variants: ["sailor"],
+  },  Forever: {
+    component: ForeverAtheist,
   },
   "Fav names": {
     component: OverNames,
     deactivateAction: "end",
     extendedComponent: NamesAdmin,
   },
-  Forever: {
-    component: ForeverAtheist,
-  },
-  "Holy Honkers": {
-    component: HolyHonkers,
-    variants: ["sailor"],
-  },
-  "Mamma Mia": {
+    Snail: {
+    component: OverSnail,
+    variants: ["1a", "1b", "2", "3", "N", "Xeno"],
+  },"Mamma Mia": {
     component: MammaMia,
   },
   Orchestra: {
@@ -58,16 +73,7 @@ export const OBS_BLIPS = {
     component: SadWindow,
     label: "Sad Window",
   },
-  Snail: {
-    component: OverSnail,
-    variants: ["1a", "1b", "2", "3", "N", "Xeno"],
-  },
-  "Why Angry": {
-    component: WhySoAngry,
-    deactivateAction: "end",
-    variants: ["Pick"],
-    extendedComponent: WhySoAngryAdmin,
-  },
+
   "Why Do This": {
     component: WhyDoThis,
     extendedComponent: WhyDoThisAdmin,

@@ -62,7 +62,7 @@ export default function OverOrchestra({
       {ending ? (
         <video
           key={ending}
-          className="absolute left-0 top-1/4 h-auto w-full"
+          className="absolute left-0 top-1/8 h-auto w-full"
           src={endingSource(ending)}
           autoPlay
           playsInline
@@ -70,7 +70,7 @@ export default function OverOrchestra({
         />
       ) : (
         <video
-          className="over-orchestra-rising absolute left-0 top-1/4 h-auto w-full"
+          className="over-orchestra-rising absolute left-0 top-1/8 h-auto w-full"
           src={orchestraRising}
           autoPlay
           playsInline

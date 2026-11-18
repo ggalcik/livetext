@@ -36,9 +36,10 @@ export function startAreaCapture(): Promise<{ restore: () => Promise<void>; erro
         const obs = await getClient();
         const { currentProgramSceneName } = await obs.call("GetCurrentProgramScene");
         const names = new Set(["livetext capture", "livetext overlay"]);
-        const items = await findItems(obs, currentProgramSceneName, names);
+        const matches = await findItems(obs, currentProgramSceneName, names);
+        const items = matches.filter(item => item.parent === "Basic");
         for (const name of names) {
-            if (!items.some(item => item.sourceName === name)) throw new Error(`OBS source not found: ${name}`);
+            if (!items.some(item => item.sourceName === name)) throw new Error(`OBS source not found: Basic / ${name}`);
         }
         const snapshot: VisibilitySnapshot = await Promise.all(items.map(async item => ({
             ...item,
@@ -154,7 +155,7 @@ function temporarilySetLivetextVisibility(captureVisible: boolean, hideOverlays:
         const matches = await findItems(obs, currentProgramSceneName, new Set(
             hideOverlays ? ["livetext capture", "livetext overlay"] : ["livetext capture"],
         ));
-        const items = matches.filter(item => item.sourceName === "livetext overlay" || item.parent === "Basic");
+        const items = matches.filter(item => item.parent === "Basic");
         if (!items.some(item => item.sourceName === "livetext capture")) {
             throw new Error("OBS source not found: Basic / livetext capture");
         }

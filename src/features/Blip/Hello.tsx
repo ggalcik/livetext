@@ -1,16 +1,17 @@
 import { format } from "date-fns";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import clsx from "clsx";
 import { MasterViewport } from "../../components/MasterViewport/MasterViewport";
 import { Button } from "../../components/Button";
 import { usePersistentState } from "../../hooks/usePersistentState";
-import { HelloBlipSchema, type BlipProps } from "./types";
+import { HelloBlipSchema, type HelloBlip, type BlipProps } from "./types";
 import flipClick from "./assets/flipclick.mp3";
 import helloWave1 from "./assets/hello_wave1.mp3";
 import helloWave2 from "./assets/hello_wave2.mp3";
 import namesIn from "./assets/names_in3.mp3";
 import namesOut from "./assets/names_out.mp3";
 import "./Blip.css";
+import { useRelay } from "../../components/Relay/useRelay";
 
 const REVEAL_STEP_MS = 100;
 const REVEAL_RANDOM_COUNT = 8;
@@ -38,12 +39,32 @@ function createDefaultState() {
     };
 }
 
-export default function Hello({ endBlip }: BlipProps) {
-    const [helloBlip, setHelloBlip] = usePersistentState({
+export default function Hello({ endBlip, source, obsAction, obsActionRequestId }: BlipProps) {
+    const [storedHelloBlip, setStoredHelloBlip] = usePersistentState({
         storageKey: "helloBlip",
         schema: HelloBlipSchema,
         fallback: createDefaultState(),
     });
+    const [obsHelloBlip, setObsHelloBlip] = useState<HelloBlip>(createDefaultState);
+    const helloBlip = source === "OBS" ? obsHelloBlip : storedHelloBlip;
+    const setHelloBlip = source === "OBS" ? setObsHelloBlip : setStoredHelloBlip;
+    const { send } = useRelay();
+
+    useEffect(() => {
+        if (source !== "OBS" || !obsAction) return;
+        if (obsAction === "end") {
+            setObsHelloBlip(prev => ({ ...prev, waveActive: false, waveRequestId: undefined }));
+            return;
+        }
+        if (!obsAction.startsWith("show:")) return;
+        try {
+            const parsed = HelloBlipSchema.safeParse(JSON.parse(obsAction.slice(5)));
+            if (parsed.success) setObsHelloBlip(parsed.data);
+        } catch (error) {
+            console.warn("Invalid Hello action:", error);
+        }
+    }, [source, obsAction, obsActionRequestId]);
+
     const [runtime, setRuntime] = useState<HelloRuntime>({
         phase: "hidden",
         current: null,
@@ -76,6 +97,7 @@ export default function Hello({ endBlip }: BlipProps) {
     }, [current]);
 
     useEffect(() => {
+        isMountedRef.current = true;
         return () => {
             isMountedRef.current = false;
             runTokenRef.current += 1;
@@ -178,6 +200,9 @@ export default function Hello({ endBlip }: BlipProps) {
             };
 
             helloBlipRef.current = nextHelloState;
+            if (source === "OBS") {
+                send({ type: "blip/action", blip: "Hello", action: `waved:${JSON.stringify(target)}` });
+            }
 
             setHelloBlip((prev) => {
                 const persistedNextHellos = new Set(prev.hellos ?? []);
@@ -204,8 +229,9 @@ export default function Hello({ endBlip }: BlipProps) {
             waveActive: false,
             waveRequestId: undefined,
         }));
+        if (source === "OBS") send({ type: "blip/action", blip: "Hello", action: "complete" });
         endBlip();
-    }, [endBlip, playEnterSound, playExitSound, playFlipSound, setHelloBlip]);
+    }, [endBlip, playEnterSound, playExitSound, playFlipSound, setHelloBlip, source, send]);
 
     useEffect(() => {
         const requestId = helloBlip.waveRequestId;
@@ -260,7 +286,14 @@ export default function Hello({ endBlip }: BlipProps) {
 
     useEffect(() => {
         if (helloBlip.waveActive) return;
-        if (runtime.phase === "hidden" || runtime.phase === "exiting") return;
+        if (runtime.phase === "hidden") {
+            if (source === "OBS" && obsAction === "end") {
+                send({ type: "blip/action", blip: "Hello", action: "complete" });
+                endBlip();
+            }
+            return;
+        }
+        if (runtime.phase === "exiting") return;
 
         const token = ++runTokenRef.current;
 
@@ -279,15 +312,19 @@ export default function Hello({ endBlip }: BlipProps) {
                 current: null,
                 next: null,
             });
+            if (source === "OBS") {
+                send({ type: "blip/action", blip: "Hello", action: "complete" });
+                endBlip();
+            }
         })();
-    }, [helloBlip.waveActive, playExitSound, runtime.phase]);
+    }, [helloBlip.waveActive, playExitSound, runtime.phase, source, endBlip, obsAction, send]);
 
     return (
         <div className="absolute inset-0 text-white">
-            <MasterViewport name="blip_hello">
+            <HelloViewport source={source}>
                 <div
                     className={clsx(
-                        "flex h-full w-full flex-col items-center justify-center bg-black/40 px-[8%] py-[10%] backdrop-blur-sm",
+                        "flex h-full w-full flex-col items-center justify-center bg-black/00 px-[8%] py-[10%] backdrop-blur-xl",
                         !isPanelVisible && "invisible translate-x-[120%] opacity-0",
                         runtime.phase === "entering" && "animate-hello-panel-enter",
                         isPanelVisible && !isExiting && runtime.phase !== "entering" && "translate-x-0 opacity-100",
@@ -381,17 +418,48 @@ export default function Hello({ endBlip }: BlipProps) {
                         </div> */}
                     </div>
                 </div>
-            </MasterViewport>
+            </HelloViewport>
         </div>
     );
 }
 
-export function HelloAdmin() {
+function HelloViewport({ source, children }: { source?: "OBS"; children: ReactNode }) {
+    return source === "OBS"
+        ? <div className="absolute inset-x-[10%] scale-75 top-1/2 -translate-y-3/4">{children}</div>
+        : <MasterViewport name="blip_hello">{children}</MasterViewport>;
+}
+
+export function HelloAdmin({ sendAction }: { sendAction?: (action: string) => void } = {}) {
     const [helloBlip, setHelloBlip] = usePersistentState({
         storageKey: "helloBlip",
         schema: HelloBlipSchema,
         fallback: createDefaultState(),
     });
+    useRelay({
+        onMessage(message) {
+            if (!sendAction || message.type !== "blip/action" || message.blip !== "Hello") return;
+            if (message.action === "complete") {
+                setHelloBlip(prev => ({ ...prev, waveActive: false, waveRequestId: undefined }));
+            } else if (message.action.startsWith("waved:")) {
+                try {
+                    const name: unknown = JSON.parse(message.action.slice(6));
+                    if (typeof name !== "string") return;
+                    setHelloBlip(prev => ({
+                        ...prev,
+                        selectedNames: prev.selectedNames.filter(entry => entry !== name),
+                        hellos: prev.allNames.filter(entry => entry === name || prev.hellos?.includes(entry)),
+                    }));
+                } catch (error) {
+                    console.warn("Invalid Hello greeting:", error);
+                }
+            }
+        },
+    });
+
+    useEffect(() => {
+        sendAction?.(`show:${JSON.stringify(helloBlip)}`);
+    }, [sendAction, helloBlip]);
+
     // const [isAdding, setIsAdding] = useState(false);
     const [draftName, setDraftName] = useState("");
     const [isDeleting, setIsDeleting] = useState(false);

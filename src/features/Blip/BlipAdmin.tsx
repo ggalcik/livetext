@@ -6,7 +6,7 @@ import { produce } from "immer";
 import { BLIP_COMPONENTS } from "./BlipRegistry";
 import { OBS_BLIPS } from "../ObsSource/ObsBlipRegistry";
 
-export default function BlipAdmin() {
+export default function BlipAdmin({ showAll = false }: { showAll?: boolean }) {
     const [blipData, setBlipData] = usePersistentState({
         storageKey: 'blipData',
         schema: BlipDataSchema,
@@ -67,7 +67,7 @@ export default function BlipAdmin() {
     return (
         <div className="">
             <div className="bg-green-200 flex flex-wrap gap-2 p-2">
-                {blipTypes.map(blip => {
+                {blipTypes.filter(blip => showAll || !(blip in OBS_BLIPS)).map(blip => {
                     const isActive = blipData.showBlip === blip;
                     const hasObsVersion = blip in OBS_BLIPS;
                     const registryEntry = BLIP_COMPONENTS[blip];

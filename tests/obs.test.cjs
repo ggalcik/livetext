@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const ts = require("typescript");
 
-function loadHelper({ groupName = "Overlay group", duplicate = false } = {}) {
+function loadHelper({ groupName = "Overlay group", duplicate = false, overlay = false } = {}) {
     const calls = [];
     let connections = 0;
     let fail = false;
@@ -17,10 +17,13 @@ function loadHelper({ groupName = "Overlay group", duplicate = false } = {}) {
             if (type === "GetSceneItemList") return { sceneItems: [
                 { sourceName: groupName, sceneItemId: 1, isGroup: true },
                 ...(duplicate ? [{ sourceName: "livetext capture", sceneItemId: 3 }] : []),
+                ...(duplicate && overlay ? [{ sourceName: "livetext overlay", sceneItemId: 5 }] : []),
             ] };
             if (type === "GetGroupSceneItemList") return { sceneItems: [
                 { sourceName: "livetext capture", sceneItemId: 2 },
+                ...(overlay ? [{ sourceName: "livetext overlay", sceneItemId: 4 }] : []),
             ] };
+            if (type === "GetSceneItemEnabled") return { sceneItemEnabled: data.sceneItemId === 4 };
             // Allow overlapping commands to expose ordering mistakes.
             if (type === "SetSceneItemEnabled") await new Promise(resolve => setTimeout(resolve, 5));
             return {};
@@ -82,4 +85,31 @@ test("LiveText shortcut rejects a same-named capture outside Basic", async () =>
     const helper = loadHelper({ duplicate: true });
     await assert.rejects(helper.setLivetextCaptureVisible(false), /Basic/);
     assert.equal(helper.calls.some(call => call.type === "SetSceneItemEnabled"), false);
+});
+
+test("area capture hides and restores the overlay inside Basic", async () => {
+    const helper = loadHelper({ groupName: "Basic", duplicate: true, overlay: true });
+    const { restore, error } = await helper.startAreaCapture();
+    assert.equal(error, undefined);
+    await restore();
+    assert.deepEqual(helper.calls.filter(call => call.type === "SetSceneItemEnabled").map(call => call.data), [
+        { sceneName: "Basic", sceneItemId: 4, sceneItemEnabled: false },
+        { sceneName: "Basic", sceneItemId: 2, sceneItemEnabled: true },
+        { sceneName: "Basic", sceneItemId: 2, sceneItemEnabled: false },
+        { sceneName: "Basic", sceneItemId: 4, sceneItemEnabled: true },
+    ]);
+});
+
+test("temporary capture visibility restores both Basic sources even with immediate cleanup", async () => {
+    const helper = loadHelper({ groupName: "Basic", duplicate: true, overlay: true });
+    const restore = helper.temporarilyShowLivetextCapture();
+    restore();
+    // A queued no-op waits for both the visibility operation and its restoration.
+    await helper.setCurrentSceneSourcesVisible([], false);
+    assert.deepEqual(helper.calls.filter(call => call.type === "SetSceneItemEnabled").map(call => call.data), [
+        { sceneName: "Basic", sceneItemId: 2, sceneItemEnabled: true },
+        { sceneName: "Basic", sceneItemId: 4, sceneItemEnabled: false },
+        { sceneName: "Basic", sceneItemId: 2, sceneItemEnabled: false },
+        { sceneName: "Basic", sceneItemId: 4, sceneItemEnabled: true },
+    ]);
 });
