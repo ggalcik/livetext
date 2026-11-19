@@ -5,7 +5,6 @@ import Evolution from "./Evolution/Evolution";
 import LiveTextPopup from "./LiveDisplay/LiveTextPopup";
 import Intonation from "./Intonation/Intonation";
 import Panels from "./Panels/Panels";
-import Philbronium from "./Philbronium/Philbronium";
 import Slides from "./Slides/Slides";
 import type { SceneType } from "./types";
 import Video from "./Video/Video";
@@ -22,7 +21,6 @@ export function SceneDisplay({
     <>
       <div className="absolute h-full w-full bg-black">
         <LiveTextPopup embedded={embedded} active={sceneName === "banners"} />
-        {sceneName === "philbronium" && <Philbronium controls />}
         {sceneName === "video" && <Video />}
         {sceneName === "slides" && <Slides />}
         {sceneName === "evolution" && <Evolution />}

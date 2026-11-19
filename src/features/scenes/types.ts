@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 // video, evolution
-export const scenes =  ['banners', 'counter', 'panels', 'slides', 'whowants', 'intonation', 'philbronium'];
+export const scenes =  ['banners', 'counter', 'panels', 'slides', 'whowants', 'intonation'];
 const scenesSchema = z.enum(scenes);
 export type SceneType =  z.infer<typeof scenesSchema>
 

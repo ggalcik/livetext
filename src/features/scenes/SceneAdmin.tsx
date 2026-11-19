@@ -3,7 +3,6 @@ import BannerAdmin from "../BannerAdmin/BannerAdmin";
 import CounterAdmin from "./Counter/CounterAdmin";
 import IntonationAdmin from "./Intonation/IntonationAdmin";
 import PanelsAdmin from "./Panels/PanelsAdmin";
-import PhilbroniumAdmin from "./Philbronium/PhilbroniumlAdmin";
 import { SlidesAdmin } from "./Slides/SlidesAdmin";
 import type { SceneType } from "./types";
 import VideoAdmin from "./Video/VideoAdmin";
@@ -22,7 +21,6 @@ export default function SceneAdmin({ scene, popupState, boomerang }: ISceneAdmin
     case "video": return <VideoAdmin />
     case "counter": return <CounterAdmin />
     case "panels": return <PanelsAdmin boomerang={boomerang} />
-    case "philbronium": return <PhilbroniumAdmin />
     case "slides": return <SlidesAdmin />
     case "whowants": return <WhoWantsToAdmin />
     case "intonation": return <IntonationAdmin />

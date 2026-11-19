@@ -1,0 +1,49 @@
+.philbronium-backdrop {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+  color: #330033;
+  font-family: Elephant, serif;
+}
+
+.philbronium-text-rows {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(16, minmax(0, 1fr));
+}
+
+.philbronium-text-row {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  font-size: 5.5cqh;
+  line-height: 1;
+}
+
+.philbronium-text-row:nth-child(even) {
+  font-size: 3.5cqh;
+}
+
+.philbronium-text-track {
+  display: flex;
+  width: max-content;
+  flex-shrink: 0;
+  white-space: pre;
+  animation: philbronium-text-scroll 32s linear infinite;
+}
+
+.philbronium-text-track > span {
+  flex-shrink: 0;
+  min-width: 100cqw;
+}
+
+.philbronium-text-row:nth-child(even) .philbronium-text-track {
+  animation-direction: reverse;
+}
+
+@keyframes philbronium-text-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}

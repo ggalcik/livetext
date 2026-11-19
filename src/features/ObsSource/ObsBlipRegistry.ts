@@ -1,3 +1,4 @@
+import Philbronium from "../Blip/Philbronium/Philbronium";
 import Hello, { HelloAdmin } from "../Blip/Hello";
 import Egregore from "../Blip/Egregore";
 import Angry, { AngryAdmin } from "../Blip/Angry";
@@ -25,6 +26,9 @@ export type ObsBlipConfig = ObsLayerConfig & {
 };
 
 export const OBS_BLIPS = {
+  philbronium: {
+    component: Philbronium,
+  },
   Hello: {
     component: Hello,
     extendedComponent: HelloAdmin,
