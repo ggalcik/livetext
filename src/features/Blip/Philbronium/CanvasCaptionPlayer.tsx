@@ -12,6 +12,8 @@ const FONT_BASIS = 300;
 const FONT_FAMILY = "Elephant";
 const FONT_SIZE = 24;
 const FONT_COLOR = "#FFF085";
+const FRAME_START_PADDING = 20;
+const FRAME_END_PADDING = 40;
 const PULSE_COUNT = 8;
 const DRUM_START_VOLUME = 0.1;
 const DRUM_VOLUME_STEP = 0.04;
@@ -137,6 +139,7 @@ export default function CanvasCaptionPlayer({ endBlip }: BlipProps) {
         backgroundTextRef.current.style.opacity = String(Math.max(0, Math.min(time - 1, 1)) * backgroundFadeOut);
       }
       if (boxRef.current) {
+        boxRef.current.style.padding = `${FRAME_START_PADDING + (FRAME_END_PADDING - FRAME_START_PADDING) * progress}px`;
         boxRef.current.style.transform = `translate(-50%, -50%) scale(${0.6 + 0.4 * progress})`;
         boxRef.current.style.visibility = time >= animationDuration ? "hidden" : "visible";
       }
@@ -191,8 +194,8 @@ export default function CanvasCaptionPlayer({ endBlip }: BlipProps) {
       </div>
       <div
         ref={boxRef}
-        className="absolute left-1/2 bg-black p-[20px]"
-        style={{ top: "33.333333%", transform: "translate(-50%, -50%) scale(0.6)" }}
+        className="absolute left-1/2 bg-black"
+        style={{ top: "33.333333%", padding: FRAME_START_PADDING, transform: "translate(-50%, -50%) scale(0.6)" }}
       >
         <canvas ref={canvasRef} className="block bg-[#303]" />
       </div>
