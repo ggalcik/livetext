@@ -9,9 +9,10 @@
 
 .philbronium-text-rows {
   position: absolute;
-  inset: 0;
+  inset: -15%;
   display: grid;
-  grid-template-rows: repeat(16, minmax(0, 1fr));
+  grid-template-rows: repeat(20, minmax(0, 1fr));
+  transform: rotate(10deg);
 }
 
 .philbronium-text-row {

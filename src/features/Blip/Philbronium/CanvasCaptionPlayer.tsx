@@ -18,6 +18,7 @@ const captionDuration = Math.max(...captions[which].map(c => c.end + (c.fadeOut 
 export default function CanvasCaptionPlayer({ endBlip }: BlipProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
+  const backgroundRef = useRef<HTMLDivElement | null>(null);
 
   // draw active captions onto canvas for a given time
   function drawFrame(time: number) {
@@ -96,6 +97,10 @@ export default function CanvasCaptionPlayer({ endBlip }: BlipProps) {
         Number.isFinite(audio.duration) ? audio.duration : 0,
       );
       const progress = Math.min(time / animationDuration, 1);
+      if (backgroundRef.current) {
+        const remaining = animationDuration + 1 - time;
+        backgroundRef.current.style.opacity = String(Math.max(0, Math.min(time / 2, 1, remaining / 0.3)));
+      }
       if (boxRef.current) {
         boxRef.current.style.transform = `translate(-50%, -50%) scale(${0.6 + 0.4 * progress})`;
         boxRef.current.style.visibility = time >= animationDuration ? "hidden" : "visible";
@@ -129,10 +134,11 @@ export default function CanvasCaptionPlayer({ endBlip }: BlipProps) {
   }, [endBlip]);
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-yellow-200">
+    <div className="absolute inset-0 overflow-hidden">
+      <div ref={backgroundRef} className="absolute inset-0 bg-yellow-200" style={{ opacity: 0 }}>
       <div className="philbronium-backdrop" aria-hidden="true">
         <div className="philbronium-text-rows">
-          {Array.from({ length: 16 }, (_, row) => (
+          {Array.from({ length: 20 }, (_, row) => (
             <div className="philbronium-text-row" key={row}>
               <div className="philbronium-text-track">
                 {[0, 1].map(copy => (
@@ -142,6 +148,7 @@ export default function CanvasCaptionPlayer({ endBlip }: BlipProps) {
             </div>
           ))}
         </div>
+      </div>
       </div>
       <div
         ref={boxRef}
