@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const blipTypes = [
     'Why Angry', 'Why Do This', 'Holy Honkers', 'Orchestra', 'Snail', 'Goalpost', 
-    'Mamma Mia',
+    'Mamma Mia', 'The More You Know',
      'Egregore', 'Fav names', 'Hello', 'Analogy'
 ] as const;
 

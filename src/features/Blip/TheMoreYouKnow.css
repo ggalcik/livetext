@@ -1,0 +1,146 @@
+.more-you-know {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    container-type: size;
+    --myk-duration: 7s;
+}
+
+.more-you-know--space::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 12% 23%, #fff9 0 1px, transparent 2px),
+        radial-gradient(circle at 73% 18%, #fff9 0 1px, transparent 2px),
+        radial-gradient(circle at 39% 71%, #bcd6ff99 0 1px, transparent 2px),
+        radial-gradient(circle at 88% 67%, #fff9 0 1.5px, transparent 2.5px),
+        radial-gradient(ellipse at 60% 48%, #172e66, #050a20 65%);
+    background-size: 227px 191px, 347px 293px, 419px 331px, 541px 397px, 100% 100%;
+    animation: myk-space var(--myk-duration) linear both;
+}
+
+.more-you-know__flight {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 72cqw;
+    max-width: 1000px;
+    height: 34cqw;
+    max-height: 470px;
+    font-size: min(7.5cqw, 104px);
+    animation: myk-flight var(--myk-duration) both;
+    will-change: transform, opacity;
+}
+
+.more-you-know__title {
+    position: absolute;
+    right: 27%;
+    top: 27%;
+    width: max-content;
+    z-index: 2;
+    color: #fffdf1;
+    font-family: 'Arial Black', 'Arial', sans-serif;
+    font-style: italic;
+    font-weight: 900;
+    font-size: min(8.6cqw, 119px);
+    text-align: center;
+    line-height: 0.94;
+    letter-spacing: -0.065em;
+    white-space: nowrap;
+    transform: rotate(-8deg);
+    text-shadow: 0 3px 0 #34478a, 0 5px 10px #030b38cc, 0 0 24px #badcff88;
+    animation: myk-title var(--myk-duration) both;
+}
+
+.more-you-know__title span { display: block; }
+.more-you-know__title span + span { margin-left: 0.25em; }
+
+.more-you-know__star {
+    position: absolute;
+    right: 0;
+    top: 8%;
+    width: 27%;
+    aspect-ratio: 1;
+    filter: drop-shadow(0 0 9px #ffe998) drop-shadow(0 0 28px #ffb73599);
+    opacity: 1;
+}
+
+.more-you-know__star > div {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(140deg, #fffde2 10%, #ffe878 43%, #ffbf3e 76%, #ffec9b);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 80% 94%, 50% 72%, 20% 94%, 32% 57%, 2% 35%, 39% 35%);
+    transform: rotate(14deg);
+}
+
+.more-you-know__trail {
+    position: absolute;
+    right: 13%;
+    top: 22%;
+    width: 118%;
+    height: 23%;
+    transform-origin: right center;
+    transform: rotate(-12deg);
+    mask-image: linear-gradient(to right, transparent, #000 45%);
+}
+
+.more-you-know__ribbons {
+    position: absolute;
+    inset: 0;
+    border-radius: 60% 0 0 60%;
+    background: linear-gradient(to bottom, #ff6969 0% 17%, #ffb957 17% 34%, #fff29b 34% 51%, #76dfba 51% 68%, #70baff 68% 84%, #ad8ce6 84%);
+    filter: blur(1px) drop-shadow(0 0 7px #8eb8ff);
+    animation: myk-exhaust 0.35s ease-in-out infinite alternate;
+}
+
+.more-you-know__spark {
+    position: absolute;
+    left: 100%;
+    top: calc(50% + var(--spark-y));
+    width: var(--spark-size);
+    height: var(--spark-size);
+    background: var(--spark-color);
+    border-radius: 50%;
+    box-shadow: 0 0 8px 2px var(--spark-color);
+    animation: myk-spark 1.35s var(--spark-delay) linear infinite;
+}
+
+@keyframes myk-flight {
+    0% { transform: translate(calc(-50cqw - 115%), -20%) rotate(-8deg); opacity: 0; }
+    8% { opacity: 1; }
+    27% { transform: translate(-50%, -50%) rotate(0deg); }
+    70% { transform: translate(-46%, -54%) rotate(0deg); opacity: 1; }
+    100% { transform: translate(calc(50cqw + 65%), -95%) rotate(-6deg); opacity: 0; }
+}
+
+@keyframes myk-title {
+    0%, 12% { opacity: 0; }
+    27%, 100% { opacity: 1; }
+}
+
+@keyframes myk-exhaust {
+    from { transform: scaleY(0.8); opacity: 0.65; }
+    to { transform: scaleY(1); opacity: 0.95; }
+}
+
+@keyframes myk-spark {
+    from { transform: translateX(0) scale(1); opacity: 1; }
+    to { transform: translateX(-85cqw) scale(0); opacity: 0; }
+}
+
+@keyframes myk-space {
+    0%, 100% { opacity: 0; }
+    15%, 78% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .more-you-know__flight { animation-name: myk-flight; }
+    .more-you-know__ribbons, .more-you-know__star, .more-you-know__spark { animation: none; }
+    .more-you-know__spark { display: none; }
+    @keyframes myk-flight {
+        0%, 100% { transform: translate(-50%, -50%); opacity: 0; }
+        15%, 80% { transform: translate(-50%, -50%); opacity: 1; }
+    }
+}

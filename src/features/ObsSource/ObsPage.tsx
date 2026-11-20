@@ -5,6 +5,7 @@ import { getObsVariant, OBS_BLIPS, type ObsBlipConfig } from "./ObsBlipRegistry"
 import { OBS_SCENES, type ObsSceneConfig } from "./ObsSceneRegistry";
 import ObsVidclipDisplay from "../Vidclips/ObsVidclipDisplay";
 import type { ObsInsets } from "./types";
+import "./ObsPage.css";
 
 function layerStyle(insets?: ObsInsets): React.CSSProperties {
   return insets
@@ -89,7 +90,8 @@ export default function ObsPage() {
   }, [send]);
 
   return (
-    <main className="relative  overflow-hidden bg-transparent w-[600px] h-[800px]">
+    <div className="obs-output-page">
+    <main className="obs-output-page__stage relative overflow-hidden bg-transparent">
       {scene && ActiveScene && (
         <div className="z-0 isolate" style={layerStyle(activeSceneConfig?.insets)}>
           <ActiveScene data={scene.data} />
@@ -113,5 +115,6 @@ export default function ObsPage() {
         </div>
       )}
     </main>
+    </div>
   );
 }

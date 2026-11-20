@@ -7,6 +7,7 @@ import HolyHonkers from "../Blip/HolyHonkers";
 import { NamesAdmin } from "../Blip/Names";
 import WhySoAngry, { WhySoAngryAdmin } from "../Blip/WhySoAngry";
 import MammaMia from "../Blip/MammaMia";
+import TheMoreYouKnow from "../Blip/TheMoreYouKnow";
 import OverNames from "../Blip/OverNames";
 import OverAnalogy from "../Blip/OverAnalogy";
 import OverSnail from "../Blip/OverSnail";
@@ -26,9 +27,7 @@ export type ObsBlipConfig = ObsLayerConfig & {
 };
 
 export const OBS_BLIPS = {
-  philbronium: {
-    component: Philbronium,
-  },
+
   Hello: {
     component: Hello,
     extendedComponent: HelloAdmin,
@@ -48,27 +47,35 @@ export const OBS_BLIPS = {
     component: Angry,
     extendedComponent: AngryAdmin,
   },
-  Analogy: {
-    component: OverAnalogy,
-  },
-
   "Holy Honkers": {
     component: HolyHonkers,
     variants: ["sailor"],
-  },  Forever: {
+  }, 
+  Forever: {
     component: ForeverAtheist,
   },
-  "Fav names": {
+    "Fav names": {
     component: OverNames,
     deactivateAction: "end",
     extendedComponent: NamesAdmin,
   },
-    Snail: {
+  Snail: {
     component: OverSnail,
     variants: ["1a", "1b", "2", "3", "N", "Xeno"],
-  },"Mamma Mia": {
+  }, "Mamma Mia": {
     component: MammaMia,
+  }, philbronium: {
+    component: Philbronium,
   },
+  Analogy: {
+    component: OverAnalogy,
+  },
+  "The More You Know": {
+    component: TheMoreYouKnow,
+    variants: ["Space", "Silent"],
+  },
+
+
   Orchestra: {
     component: OverOrchestra,
     extendedComponent: OverOrchestraAdmin,
@@ -81,12 +88,12 @@ export const OBS_BLIPS = {
   "Why Do This": {
     component: WhyDoThis,
     extendedComponent: WhyDoThisAdmin,
-      insets: {
-    top: -100,
-    right: -60,
-    bottom:0,
-    left: -60,
-  },
+    insets: {
+      top: -100,
+      right: -60,
+      bottom: 0,
+      left: -60,
+    },
   },
 } satisfies Record<string, ObsBlipConfig>;
 

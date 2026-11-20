@@ -1,6 +1,7 @@
 import Analogy from "./Analogy";
 import Egregore from "./Egregore";
 import Goalpost from "./Goalpost";
+import TheMoreYouKnow from "./TheMoreYouKnow";
 import Hello, { HelloAdmin } from "./Hello";
 import HolyHonkers from "./HolyHonkers";
 import MammaMia from "./MammaMia";
@@ -52,4 +53,9 @@ export const BLIP_COMPONENTS: Record<IBlipType, BlipEntry> = {
   Analogy,
   'Mamma Mia': MammaMia,
   Goalpost,
+  'The More You Know': {
+    component: TheMoreYouKnow,
+    opts: {},
+    variants: ['Space', 'Silent'],
+  },
 }; 
