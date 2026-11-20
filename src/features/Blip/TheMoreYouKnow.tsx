@@ -36,7 +36,12 @@ export default function TheMoreYouKnow({ endBlip, variant }: BlipProps) {
                 <div className="more-you-know__title" aria-hidden="true">
                     <span>The More</span><span>You Know</span>
                 </div>
-                <div className="more-you-know__star" aria-hidden="true"><div /></div>
+                <div className="more-you-know__star" aria-hidden="true">
+                    <svg viewBox="0 0 100 100" className="more-you-know__star-shape">
+                        <polygon points="50,3 61,36 95,36 68,57 79,92 50,72 21,92 32,57 5,36 39,36"
+                            vectorEffect="non-scaling-stroke" strokeWidth="4" strokeLinejoin="round" />
+                    </svg>
+                </div>
             </div>
         </div>
     );
