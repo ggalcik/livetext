@@ -13,6 +13,7 @@ import OverAnalogy from "../Blip/OverAnalogy";
 import OverSnail from "../Blip/OverSnail";
 import OverOrchestra, { OverOrchestraAdmin } from "../Blip/OverOrchestra";
 import SadWindow from "../Blip/SadWindow";
+import FastForward from "../Blip/FastForward";
 import WhyDoThis, { WhyDoThisAdmin } from "../Blip/WhyDoThis";
 import type { BlipProps, BlipVariant } from "../Blip/types";
 import type { ObsLayerConfig } from "./types";
@@ -72,7 +73,7 @@ export const OBS_BLIPS = {
   },
   "The More You Know": {
     component: TheMoreYouKnow,
-    variants: ["Space", "Silent"],
+    variants: ["Space", "Silent", "Broken"],
   },
 
 
@@ -83,6 +84,9 @@ export const OBS_BLIPS = {
   SadWindow: {
     component: SadWindow,
     label: "Sad Window",
+  },
+  "Fast Forward": {
+    component: FastForward,
   },
 
   "Why Do This": {

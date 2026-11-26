@@ -9,9 +9,14 @@ import { useLiveData } from "../../../context/LiveData";
 
 export default function LiveTextPopup({ embedded = false, active = true }: { embedded?: boolean; active?: boolean }) {
   const [state, setState] = useState<LiveDataState>(loadInitialState());
-  const { state: adminState } = useLiveData();
+  const { state: adminState, dispatch } = useLiveData();
   const playback = useBannerPlayback(embedded ? adminState : state, active);
-  useObsBannerOutput(playback, active, embedded);
+  useObsBannerOutput(playback, active, embedded, id => {
+    const idx = adminState.banners.findIndex(banner => banner.id === id && banner.type === "rotating" && banner.on);
+    if (idx >= 0 && idx !== adminState.activeBanner) {
+      dispatch({ type: "banner/setActive", payload: { type: "rotating", idx } });
+    }
+  });
 
   useEffect(() => {
     const applySerializedState = (serializedState: string) => {

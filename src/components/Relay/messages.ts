@@ -3,6 +3,7 @@ import type { ObsSceneName } from "../../features/ObsSource/ObsSceneRegistry";
 import type { VidSettings } from "../../features/Vidclips/types";
 
 export type ObsMessage =
+  | { type: "banner/status"; bannerId: string | null }
   | { type: "vidclip/request" }
   | { type: "vidclip/state"; eventId: number; settings?: VidSettings; currentTime: number; paused: boolean }
   | { type: "vidclip/ended"; eventId: number }

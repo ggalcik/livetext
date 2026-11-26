@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ObsMessage } from "../../components/Relay/messages";
 import { useRelay } from "../../components/Relay/useRelay";
 import { getObsVariant, OBS_BLIPS, type ObsBlipConfig } from "./ObsBlipRegistry";
@@ -34,7 +34,7 @@ export default function ObsPage() {
     : null;
   const ActiveScene = activeSceneConfig?.component ?? null;
 
-  const { send } = useRelay({
+  const { send, status } = useRelay({
     onOpen(sendToRelay) {
       sendToRelay({ type: "scene/request" });
     },
@@ -73,6 +73,14 @@ export default function ObsPage() {
       }
     },
   });
+
+  const displayedBanner = scene?.scene === "banners" ? scene.data?.banner : null;
+  const bannerId = displayedBanner && typeof displayedBanner === "object" &&
+    "id" in displayedBanner && typeof displayedBanner.id === "string"
+    ? displayedBanner.id : null;
+  useEffect(() => {
+    if (status === "connected") send({ type: "banner/status", bannerId });
+  }, [bannerId, send, status]);
 
   const finishActiveBlip = useCallback(() => {
     const finished = commandRef.current;

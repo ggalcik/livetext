@@ -56,6 +56,6 @@ export const BLIP_COMPONENTS: Record<IBlipType, BlipEntry> = {
   'The More You Know': {
     component: TheMoreYouKnow,
     opts: {},
-    variants: ['Space', 'Silent'],
+    variants: ['Space', 'Silent', 'Broken'],
   },
 }; 

@@ -68,6 +68,7 @@ test("routing hides the capture only for checked, active banners and responds to
   const effects = [];
   const sent = [];
   const visibility = [];
+  const displayed = [];
   let handlers;
   const load = loader({
     react: { useEffect: effect => effects.push(effect) },
@@ -82,7 +83,7 @@ test("routing hides the capture only for checked, active banners and responds to
   const { useObsBannerOutput } = load("src/features/scenes/LiveDisplay/useObsBannerOutput.ts");
   function render(state, active, embedded = true) {
     effects.length = 0;
-    useObsBannerOutput(state, active, embedded);
+    useObsBannerOutput(state, active, embedded, id => displayed.push(id));
     effects.forEach(effect => effect());
   }
   render(fixture(), true);
@@ -91,7 +92,13 @@ test("routing hides the capture only for checked, active banners and responds to
   const replies = [];
   handlers.onMessage({ type: "scene/request" }, message => replies.push(message));
   assert.deepEqual(replies[0], sent.at(-1));
+  handlers.onMessage({ type: "banner/status", bannerId: "b" });
+  assert.deepEqual(displayed, ["b"]);
+  handlers.onMessage({ type: "banner/status", bannerId: null });
+  assert.deepEqual(displayed, ["b"], "breaks leave the selection unchanged");
   render(fixture(), false);
+  handlers.onMessage({ type: "banner/status", bannerId: "a" });
+  assert.deepEqual(displayed, ["b"], "inactive output ignores status");
   assert.deepEqual(sent.at(-1), { type: "scene/hide", scene: "banners" });
   assert.equal(visibility.at(-1)[1], true);
   render({ ...fixture(), obsVisible: false }, true);
@@ -101,6 +108,8 @@ test("routing hides the capture only for checked, active banners and responds to
   assert.equal(sent.at(-1).type, "scene/show");
   const count = sent.length;
   render(fixture(), true, false);
+  handlers.onMessage({ type: "banner/status", bannerId: "a" });
+  assert.deepEqual(displayed, ["b"], "standalone displays do not update admin selection");
   assert.equal(sent.length, count);
 });
 

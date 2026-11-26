@@ -5,7 +5,7 @@ import { useRelay } from "../../../components/Relay/useRelay";
 import { setCurrentSceneSourcesVisible } from "../../../helpers/obs";
 import { getBannerObsData } from "./bannerObsData";
 
-export function useObsBannerOutput(state: LiveDataState, active: boolean, embedded: boolean) {
+export function useObsBannerOutput(state: LiveDataState, active: boolean, embedded: boolean, onBannerDisplayed?: (id: string) => void) {
   const visible = active && state.obsVisible;
   // Send only the visible presentation, including the active countdown wheel.
   const serialized = JSON.stringify(visible
@@ -14,6 +14,9 @@ export function useObsBannerOutput(state: LiveDataState, active: boolean, embedd
   const { send, status } = useRelay({
     onMessage(message, reply) {
       if (embedded && message.type === "scene/request") reply(JSON.parse(serialized) as ObsMessage);
+      if (embedded && visible && message.type === "banner/status" && typeof message.bannerId === "string") {
+        onBannerDisplayed?.(message.bannerId);
+      }
     },
   });
 

@@ -12,12 +12,19 @@
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(circle at 12% 23%, #fff9 0 1px, transparent 2px),
-        radial-gradient(circle at 73% 18%, #fff9 0 1px, transparent 2px),
-        radial-gradient(circle at 39% 71%, #bcd6ff99 0 1px, transparent 2px),
-        radial-gradient(circle at 88% 67%, #fff9 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 9% 31%, #fff9 0 1px, transparent 2px),
+        radial-gradient(circle at 81% 13%, #fff9 0 1px, transparent 2px),
+        radial-gradient(circle at 34% 79%, #bcd6ff99 0 1px, transparent 2px),
+        radial-gradient(circle at 92% 58%, #fff9 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 57% 86%, #d5e3ff88 0 0.8px, transparent 1.8px),
+        radial-gradient(circle at 23% 47%, #fff8 0 1.2px, transparent 2.2px),
+        radial-gradient(circle at 76% 26%, #bcd6ff99 0 1px, transparent 2px),
+        radial-gradient(circle at 43% 91%, #fff9 0 1.4px, transparent 2.4px),
         radial-gradient(ellipse at 60% 48%, #172e66, #050a20 65%);
-    background-size: 227px 191px, 347px 293px, 419px 331px, 541px 397px, 100% 100%;
+    background-size: 113px 97px, 173px 149px, 211px 167px, 271px 199px,
+        127px 89px, 163px 157px, 197px 179px, 257px 211px, 100% 100%;
+    background-position: 17px -39px, -83px 61px, 129px -107px, -47px 173px,
+        -71px 23px, 113px -151px, -163px 89px, 197px -53px, center;
     animation: myk-space var(--myk-duration) linear both;
 }
 
@@ -32,6 +39,10 @@
     font-size: min(7.5cqw, 104px);
     animation: myk-flight var(--myk-duration) both;
     will-change: transform, opacity;
+}
+
+.more-you-know--space .more-you-know__flight {
+    top: calc(100% / 3);
 }
 
 .more-you-know__title {
@@ -166,14 +177,152 @@
     15%, 78% { opacity: 1; }
 }
 
+.more-you-know--broken .more-you-know__flight {
+    rotate: 10deg;
+    animation-name: myk-broken-flight;
+}
+
+.more-you-know--broken .more-you-know__title {
+    animation: none;
+    opacity: 1;
+    color: #e4ddbb;
+    text-shadow: 2px 3px 0 #555147, -1px 0 #927b5b, 0 4px 9px #0009;
+    transform: rotate(-5deg);
+}
+
+.more-you-know--broken .more-you-know__title span + span {
+    margin-left: 0.12em;
+    transform: translateY(0.08em) rotate(4deg);
+}
+
+.more-you-know__broken-know {
+    display: inline-block;
+    font: inherit;
+    transform-origin: bottom left;
+    rotate: 0deg;
+    translate: 0 0;
+    animation: myk-know-darken 0.5s 3s linear forwards,
+        myk-know-tilt 0.1s 2.3s linear forwards,
+        myk-know-fall 1.1s 3.6s cubic-bezier(0.333333, 0, 0.666667, 0.333333) forwards;
+}
+
+@keyframes myk-know-darken {
+    to { color: #1b1b13; text-shadow: 0 0 0 transparent; }
+}
+
+@keyframes myk-know-tilt {
+    to { rotate: 20deg; }
+}
+
+@keyframes myk-know-fall {
+    /* Ancestors rotate 10 - 5 + 4 = 9deg. Inverse-rotate a downward
+       vector; the word's own tilt follows translation and needs no compensation.
+       The timing curve above gives distance proportional to time squared. */
+    to { translate: calc(110cqh * sin(9deg)) calc(110cqh * cos(9deg)); }
+}
+
+.more-you-know--broken .more-you-know__star {
+    filter: drop-shadow(0 0 5px #d4ac5266);
+}
+
+.more-you-know--broken .more-you-know__star-shape {
+    transform: none;
+}
+
+.more-you-know--broken .more-you-know__star-shape polygon {
+    fill: #b5a04b;
+    stroke: #d3b64a;
+    animation: myk-faulty-light var(--myk-duration) steps(1, end) both;
+}
+
+.more-you-know--broken .more-you-know__star::before {
+    inset: -20%;
+    background: conic-gradient(from 15deg, transparent 0deg 40deg, #ffdf9a 43deg 46deg, transparent 49deg 180deg, #ffdf9a 184deg 187deg, transparent 190deg);
+    animation: myk-starburst 0.45s 2.35s ease-out both;
+}
+
+.more-you-know--broken .more-you-know__ribbons {
+    background: linear-gradient(to bottom, #b66d65 0% 17%, #b59259 17% 34%, transparent 34% 51%, #6d9880 51% 68%, #708798 68% 84%, #8b7894 84%);
+    filter: blur(1px);
+    animation: myk-sputter 1.6s linear infinite;
+}
+
+.more-you-know--broken .more-you-know__spark {
+    animation-name: myk-falling-spark;
+    animation-duration: 1.8s;
+    box-shadow: 0 0 3px var(--spark-color);
+}
+
+.more-you-know--broken .more-you-know__spark:nth-child(3n) { display: none; }
+
+@keyframes myk-broken-flight {
+    0% { transform: translate(calc(-50cqw - 115%), -20%); opacity: 0; }
+    8% { opacity: 1; }
+    27% { transform: translate(-50%, -50%); }
+    70% { transform: translate(-46%, -54%); opacity: 1; }
+    100% { transform: translate(calc(50cqw + 65%), -95%); opacity: 0; }
+}
+
+
+@keyframes myk-faulty-light {
+    0%, 18%, 32%, 49%, 73%, 91% { fill: #080806; }
+    23%, 39%, 62%, 82%, 100% { fill: #ffdf42; }
+    28%, 45%, 68%, 87% { fill: #756126; }
+    35% { fill: #fff1b5; }
+}
+
+@keyframes myk-sputter {
+    0%, 30%, 70%, 100% { opacity: 0.6; transform: scale(0.8, 0.75) skewY(2deg); }
+    40%, 55% { opacity: 0.12; transform: scale(0.48, 0.35) skewY(-5deg); }
+    80% { opacity: 0.75; transform: scale(1, 0.85); }
+}
+
+.more-you-know__electric-spark {
+    position: absolute;
+    left: var(--electric-origin);
+    top: 68%;
+    width: 2px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fffde5;
+    box-shadow: 0 0 3px 1px #ffed8a, 0 0 9px #ffb52b;
+    opacity: 0;
+    animation: myk-electric-fall var(--electric-duration) var(--electric-delay) linear both;
+}
+
+@keyframes myk-electric-fall {
+    0% { opacity: 0; transform: translate(0, 0) rotate(var(--electric-angle)) scaleY(0.5); }
+    5% { opacity: 1; }
+    20% { transform: translate(calc(var(--electric-x) * 0.3), -1cqw) rotate(var(--electric-angle)); }
+    45% { opacity: 1; transform: translate(calc(var(--electric-x) * 0.6), calc(var(--electric-y) * 0.15)) rotate(var(--electric-angle)) scaleY(1.6); }
+    75% { opacity: 0.8; transform: translate(calc(var(--electric-x) * 0.85), calc(var(--electric-y) * 0.5)) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--electric-x), var(--electric-y)) rotate(0deg) scale(0.3); }
+}
+
+@keyframes myk-falling-spark {
+    0% { transform: translate(0, 0) scale(0.8); opacity: 0.7; }
+    100% { transform: translate(-65cqw, 18cqw) scale(0); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .more-you-know__broken-know { animation: myk-know-darken 0.5s 2.3s linear forwards, myk-know-hide 1ms 4.7s forwards; }
+    .more-you-know__electric-spark { display: none; animation: none; }
     .more-you-know__flight { animation-name: myk-flight; }
     .more-you-know__ribbons, .more-you-know__star, .more-you-know__spark { animation: none; }
     .more-you-know__spark { display: none; }
     .more-you-know__star-shape polygon { animation: none; }
     .more-you-know__star::before { animation: none; display: none; }
+    .more-you-know--broken .more-you-know__flight { animation-name: myk-flight; }
+    .more-you-know--broken .more-you-know__star,
+    .more-you-know--broken .more-you-know__ribbons,
+    .more-you-know--broken .more-you-know__star-shape polygon { animation: none; }
+    .more-you-know--broken .more-you-know__star::before { animation: none; display: none; }
     @keyframes myk-flight {
         0%, 100% { transform: translate(-50%, -50%); opacity: 0; }
         15%, 80% { transform: translate(-50%, -50%); opacity: 1; }
     }
+}
+
+@keyframes myk-know-hide {
+    to { visibility: hidden; }
 }
